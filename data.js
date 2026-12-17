@@ -264,6 +264,7 @@ window.TAXDATA = (function () {
   var CHANGES = [
     {
       id: "mandan",
+      bigOld: "$56.25", bigNew: "No cap", bigLabel: "City tax cap per sale",
       place: "Mandan",
       type: "cap",
       typeLabel: "Cap removal",
@@ -276,6 +277,7 @@ window.TAXDATA = (function () {
     },
     {
       id: "harvey",
+      bigOld: "2%", bigNew: "3%", bigLabel: "City rate",
       place: "Harvey",
       type: "rate",
       typeLabel: "Rate change",
@@ -288,6 +290,7 @@ window.TAXDATA = (function () {
     },
     {
       id: "arnegard",
+      bigOld: "None", bigNew: "1%", bigLabel: "City rate",
       place: "Arnegard",
       type: "new",
       typeLabel: "New tax",
@@ -299,6 +302,7 @@ window.TAXDATA = (function () {
     },
     {
       id: "bottineau",
+      bigOld: "2%", bigNew: "3%", bigLabel: "City rate",
       place: "Bottineau",
       type: "rate",
       typeLabel: "Rate change",
@@ -310,6 +314,7 @@ window.TAXDATA = (function () {
     },
     {
       id: "walhalla",
+      bigOld: "2%", bigNew: "3%", bigLabel: "City rate",
       place: "Walhalla",
       type: "rate",
       typeLabel: "Rate change",
@@ -321,6 +326,7 @@ window.TAXDATA = (function () {
     },
     {
       id: "wilton",
+      bigOld: "2%", bigNew: "3%", bigLabel: "City rate",
       place: "Wilton",
       type: "rate",
       typeLabel: "Rate change",
@@ -332,6 +338,7 @@ window.TAXDATA = (function () {
     },
     {
       id: "minto",
+      bigOld: "1%", bigNew: "1.5%", bigLabel: "City rate",
       place: "Minto",
       type: "rate",
       typeLabel: "Rate change",

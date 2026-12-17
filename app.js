@@ -71,6 +71,9 @@
   $("#next-check").textContent = longDate(D.NEXT_CHECK);
   $("#change-note").textContent = D.CHANGE_NOTE;
   $("#strip-count").textContent = String(D.CHANGES.length);
+  $("#stat-changes").textContent = String(D.CHANGES.length);
+  $("#stat-cities").textContent = String(D._CITY_ROWS.length + 1); // + Arnegard (new Jan 1, 2027)
+  $("#stat-counties").textContent = String(Object.keys(D.COUNTIES).length);
   var rs = $("#rates-src"); rs.href = D.SOURCES.guideline.url; rs.textContent = "Local Taxes by Location Guideline (Oct 1, 2026)";
   var rs2 = $("#rates-src2"); rs2.href = D.SOURCES.q12027.url; rs2.textContent = "the Jan 1, 2027 changes notice";
 
@@ -81,8 +84,8 @@
     else if (DAYS === 1) c.textContent = "Tomorrow";
     else if (DAYS === 0) c.textContent = "In effect today";
     else c.textContent = "In effect since " + shortDate(D.NEXT_EFFECTIVE);
-    var label = document.querySelector(".strip__label");
-    if (DAYS < 0 && label) label.textContent = "Latest changes:";
+    var label = document.querySelector(".next__label");
+    if (DAYS < 0 && label) label.textContent = "Latest changes";
   })();
 
   /* ---------- changes feed ---------- */
@@ -101,35 +104,35 @@
     items.filter(function (c) { return filter === "all" || categories(c).indexOf(filter) !== -1; })
       .forEach(function (c) {
         var src = D.SOURCES[c.source];
+        var lead = !!c.flag;
         var meta = el("div", { class: "card__meta" }, [
-          c.flag ? el("span", { class: "badge badge--flag", text: c.flag }) : null,
-          el("span", { class: "badge badge--type", text: c.typeLabel }),
-          c.also ? el("span", { class: "badge badge--type", text: c.also }) : null,
-          el("span", { class: "badge badge--date", text: "Effective " + shortDate(c.effective) })
+          el("span", { class: "badge badge--date", text: "Effective " + shortDate(c.effective) }),
+          el("span", { class: "badge badge--plain", text: c.typeLabel }),
+          c.also ? el("span", { class: "badge badge--plain", text: c.also }) : null,
+          c.flag ? el("span", { class: "badge badge--plain", text: c.flag }) : null
         ]);
-        var delta = el("div", { class: "delta" }, [
-          el("div", { class: "delta__old" }, [
-            el("span", { class: "delta__label", text: "Before" }),
-            el("span", { class: "delta__val", text: c.oldText })
+        var fig = el("div", { class: "fig" }, [
+          el("span", { class: "fig__old" }, [
+            el("span", { class: "visually-hidden", text: "Before: " }), c.bigOld
           ]),
-          el("span", { class: "delta__arrow", "aria-hidden": "true", text: "\u2192" }),
-          el("div", { class: "delta__new" }, [
-            el("span", { class: "delta__label", text: "From " + shortDate(c.effective) }),
-            el("span", { class: "delta__val", text: c.newText })
+          el("span", { class: "fig__arrow", "aria-hidden": "true", text: "\u2192" }),
+          el("span", { class: "fig__new" }, [
+            el("span", { class: "visually-hidden", text: "From " + shortDate(c.effective) + ": " }), c.bigNew
           ])
         ]);
         var foot = el("div", { class: "card__foot" }, [
-          el("span", { class: "card__links" }, [
-            el("a", { href: src.url, rel: "noopener", text: "Official source (PDF)" }),
-            el("a", { href: "#rates", "data-jump": c.place, text: "See " + c.place + " rates" })
-          ]),
-          el("span", { class: "verified", text: "Verified " + shortDate(D.VERIFIED) })
+          el("a", { href: src.url, rel: "noopener", text: "Official notice \u2197" }),
+          el("a", { href: "#rates", "data-jump": c.place, text: "See " + c.place + " rates \u2192" }),
+          el("span", { class: "card__verified", text: "Verified " + shortDate(D.VERIFIED) })
         ]);
-        var li = el("li", { class: "card" + (c.flag ? " card--flag" : ""), id: "change-" + c.id }, [
+        var li = el("li", { class: "card" + (lead ? " card--lead" : ""), id: "change-" + c.id }, [
           meta,
           el("h3", { text: c.place }),
-          delta,
-          el("p", { text: c.explain }),
+          el("p", { class: "card__sub", text: c.typeLabel + (c.also ? " and " + c.also.toLowerCase() : "") + ", " + longDate(c.effective) }),
+          fig,
+          el("p", { class: "fig__label", text: c.bigLabel }),
+          el("p", { class: "card__explain", text: c.explain }),
+          el("p", { class: "card__detail", text: "Before: " + c.oldText + ".  After: " + c.newText + "." }),
           foot
         ]);
         feed.appendChild(li);
@@ -190,7 +193,7 @@
     var isNewTax = loc.change && loc.change.isNew;
 
     var facts = el("dl", { class: "facts" });
-    function fact(k, val) { facts.appendChild(el("dt", { text: k })); facts.appendChild(el("dd", { text: val })); }
+    function fact(k, val) { facts.appendChild(el("div", null, [el("dt", { text: k }), el("dd", { text: val })])); }
 
     if (loc.kind === "city") {
       var codeTxt = (isNewTax && !IN_EFFECT) ? primary.code + " (starts Jan 1, 2027)" : String(primary.code);
@@ -199,25 +202,23 @@
       fact("City tax cap", (isNewTax && !IN_EFFECT) ? "n/a until Jan 1, 2027" : cap(primary.cityCap));
       if (co) fact("County tax cap", cap(co.cap));
       if (co) {
-        fact("Contractor limited exemption", "City: " + yn(primary.ltd) + " · County: " + yn(D.LIMITED_EXEMPTION.indexOf(loc.county + " County") !== -1));
+        fact("Contractor limited exemption", "City " + yn(primary.ltd).toLowerCase() + " · County " + yn(D.LIMITED_EXEMPTION.indexOf(loc.county + " County") !== -1).toLowerCase());
       } else {
         fact("Contractor limited exemption", yn(primary.ltd));
       }
-      fact("New farm machinery exempt from city tax", yn(primary.farm));
+      fact("New farm machinery exempt (city)", yn(primary.farm));
     } else {
       fact("County local code", String(co.code));
       fact("County tax cap", cap(co.cap));
       fact("Contractor limited exemption", yn(D.LIMITED_EXEMPTION.indexOf(loc.countyName + " County") !== -1));
-      fact("New farm machinery exempt from county tax", "No");
+      fact("New farm machinery exempt (county)", "No");
     }
 
     var kids = [
       el("h3", { class: "loc__name", text: locTitle(loc) }),
       el("p", { class: "loc__sub", text: locSub(loc) || "No county sales tax listed" }),
-      el("div", { class: "loc__rate" }, [
-        el("span", { class: "loc__big", text: pct(primary.combined) }),
-        el("span", { class: "loc__split", text: splitText(primary, loc) })
-      ]),
+      el("p", { class: "loc__big" }, [el("span", { class: "visually-hidden", text: "Combined rate " }), pct(primary.combined)]),
+      el("p", { class: "loc__split", text: splitText(primary, loc) }),
       facts
     ];
 
@@ -345,8 +346,11 @@
   lib.forEach(function (x) {
     var s = D.SOURCES[x[0]];
     ll.appendChild(el("li", null, [
-      el("a", { href: s.url, rel: "noopener", text: s.title }),
-      el("p", { text: x[1] })
+      el("a", { href: s.url, rel: "noopener" }, [
+        el("span", { class: "lib__title", text: s.title }),
+        el("span", { class: "lib__arrow", "aria-hidden": "true", text: "\u2197" }),
+        el("span", { class: "lib__desc", text: x[1] })
+      ])
     ]));
   });
 })();

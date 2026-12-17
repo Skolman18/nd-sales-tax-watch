@@ -8,6 +8,8 @@ Live at **https://tax.sethmitzel.com**
 
 ## How it's built
 
+Design follows the editorial style of the National Design Studio's public sites: big serif display type, warm off-white, pill buttons, soft cards. The site is still clearly marked unofficial and uses no government seals, flags, or "official website" banners.
+
 Static site. Plain HTML, CSS, and JavaScript. No framework, no build step, no backend, no analytics, no cookies. Hosted free on GitHub Pages.
 
 | File | What it does |
@@ -16,7 +18,7 @@ Static site. Plain HTML, CSS, and JavaScript. No framework, no build step, no ba
 | `styles.css` | Design |
 | `app.js` | Changes feed, filters, countdown, rate search |
 | `data.js` | All rates, codes, caps, and sources |
-| `fonts/` | Self-hosted Fraunces (SIL Open Font License) |
+| `fonts/` | Self-hosted Instrument Serif and Geist (SIL Open Font License) |
 | `CNAME` | Custom domain for GitHub Pages |
 
 ## Where the data comes from
