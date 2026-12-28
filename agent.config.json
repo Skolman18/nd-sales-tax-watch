@@ -1,0 +1,11 @@
+{
+  "name": "ND Sales Tax Watch",
+  "tasks": ".tasks",
+  "pages": true,
+  "publish": "This site goes live the moment something is merged to `main`.",
+  "private": "taxpayer information, passwords or keys",
+  "checks": [],
+  "sensitive": [
+    ["tax rates, caps and guides", ["data.js", "index.html", "app.js"]]
+  ]
+}
